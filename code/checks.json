@@ -1,0 +1,336 @@
+{
+  "semantics": "directed calls, private, post-merge observations; unrestricted histories",
+  "seed": 596,
+  "reachable_secret_states": {
+    "1": 1,
+    "2": 2,
+    "3": 11,
+    "4": 189
+  },
+  "bounds": [
+    {
+      "n": 1,
+      "B": 0,
+      "productive_bound": 0,
+      "directed_calls": 0,
+      "checked_transitions": 0,
+      "minimum_positive_gain": null
+    },
+    {
+      "n": 2,
+      "B": 4,
+      "productive_bound": 2,
+      "directed_calls": 2,
+      "checked_transitions": 4,
+      "minimum_positive_gain": 2
+    },
+    {
+      "n": 3,
+      "B": 24,
+      "productive_bound": 6,
+      "directed_calls": 6,
+      "checked_transitions": 66,
+      "minimum_positive_gain": 1
+    },
+    {
+      "n": 4,
+      "B": 72,
+      "productive_bound": 12,
+      "directed_calls": 12,
+      "checked_transitions": 2268,
+      "minimum_positive_gain": 1
+    }
+  ],
+  "independent_depth_one_comparisons": 51315,
+  "n_one_two_exact_comparisons": 2813,
+  "nested_formulas": 30,
+  "largest_minimized_formula_DFA": 8,
+  "normalization": {
+    "histories": 9431,
+    "contracted": 1096,
+    "protected_contracted": 1296,
+    "exact_semantic_comparisons": 71760
+  },
+  "two_call_deletion_counterexample": null,
+  "same_situation_counterexample": {
+    "words": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "formula": [
+      "K",
+      0,
+      [
+        "F",
+        1,
+        2
+      ]
+    ],
+    "truths": [
+      false,
+      true
+    ]
+  },
+  "unrestricted_knowledge_counterexample": {
+    "product_states": 2,
+    "terminal_product_states": 1,
+    "bad_terminal_product_states": 1,
+    "correct": false
+  },
+  "empty_protocol": {
+    "product_states": 1,
+    "terminal_product_states": 1,
+    "bad_terminal_product_states": 1,
+    "correct": false
+  },
+  "no_terminal_execution": {
+    "product_states": 2,
+    "terminal_product_states": 0,
+    "bad_terminal_product_states": 0,
+    "correct": true
+  },
+  "assignment_gadget": [
+    {
+      "variables": 0,
+      "reachable_states": 1,
+      "terminal_assignments": 1,
+      "truth_tables": 2
+    },
+    {
+      "variables": 1,
+      "reachable_states": 3,
+      "terminal_assignments": 2,
+      "truth_tables": 4
+    },
+    {
+      "variables": 2,
+      "reachable_states": 9,
+      "terminal_assignments": 4,
+      "truth_tables": 16
+    },
+    {
+      "variables": 3,
+      "reachable_states": 27,
+      "terminal_assignments": 8,
+      "truth_tables": 256
+    },
+    {
+      "variables": 4,
+      "reachable_states": 81,
+      "terminal_assignments": 16,
+      "truth_tables": 0
+    }
+  ],
+  "pruning": {
+    "exhaustive_history_observer_pairs_n4": 7540,
+    "noisy_assignment_extensions": 720,
+    "max_variables": 8
+  },
+  "qbf_one_variable_exact_unbounded": [
+    {
+      "quantifier": "A",
+      "matrix": [
+        "F",
+        0,
+        0
+      ],
+      "truth": true,
+      "formula_nodes": 8
+    },
+    {
+      "quantifier": "A",
+      "matrix": [
+        "not",
+        [
+          "F",
+          0,
+          0
+        ]
+      ],
+      "truth": false,
+      "formula_nodes": 9
+    },
+    {
+      "quantifier": "A",
+      "matrix": [
+        "F",
+        1,
+        2
+      ],
+      "truth": false,
+      "formula_nodes": 8
+    },
+    {
+      "quantifier": "A",
+      "matrix": [
+        "not",
+        [
+          "F",
+          1,
+          2
+        ]
+      ],
+      "truth": false,
+      "formula_nodes": 9
+    },
+    {
+      "quantifier": "E",
+      "matrix": [
+        "F",
+        0,
+        0
+      ],
+      "truth": true,
+      "formula_nodes": 6
+    },
+    {
+      "quantifier": "E",
+      "matrix": [
+        "not",
+        [
+          "F",
+          0,
+          0
+        ]
+      ],
+      "truth": false,
+      "formula_nodes": 7
+    },
+    {
+      "quantifier": "E",
+      "matrix": [
+        "F",
+        1,
+        2
+      ],
+      "truth": true,
+      "formula_nodes": 6
+    },
+    {
+      "quantifier": "E",
+      "matrix": [
+        "not",
+        [
+          "F",
+          1,
+          2
+        ]
+      ],
+      "truth": true,
+      "formula_nodes": 7
+    }
+  ],
+  "qbf_two_variable_exact_unbounded": 64,
+  "qbf_formula_size": [
+    {
+      "variables": 0,
+      "quantifier_prefixes_checked": 1,
+      "agents": 2,
+      "maximum_added_nodes_bound": 0
+    },
+    {
+      "variables": 1,
+      "quantifier_prefixes_checked": 2,
+      "agents": 3,
+      "maximum_added_nodes_bound": 10
+    },
+    {
+      "variables": 2,
+      "quantifier_prefixes_checked": 4,
+      "agents": 4,
+      "maximum_added_nodes_bound": 40
+    },
+    {
+      "variables": 3,
+      "quantifier_prefixes_checked": 8,
+      "agents": 5,
+      "maximum_added_nodes_bound": 90
+    },
+    {
+      "variables": 4,
+      "quantifier_prefixes_checked": 16,
+      "agents": 6,
+      "maximum_added_nodes_bound": 160
+    },
+    {
+      "variables": 5,
+      "quantifier_prefixes_checked": 32,
+      "agents": 7,
+      "maximum_added_nodes_bound": 250
+    },
+    {
+      "variables": 6,
+      "quantifier_prefixes_checked": 64,
+      "agents": 8,
+      "maximum_added_nodes_bound": 360
+    },
+    {
+      "variables": 7,
+      "quantifier_prefixes_checked": 20,
+      "agents": 9,
+      "maximum_added_nodes_bound": 490
+    },
+    {
+      "variables": 8,
+      "quantifier_prefixes_checked": 20,
+      "agents": 10,
+      "maximum_added_nodes_bound": 640
+    },
+    {
+      "variables": 9,
+      "quantifier_prefixes_checked": 20,
+      "agents": 11,
+      "maximum_added_nodes_bound": 810
+    },
+    {
+      "variables": 10,
+      "quantifier_prefixes_checked": 20,
+      "agents": 12,
+      "maximum_added_nodes_bound": 1000
+    },
+    {
+      "variables": 11,
+      "quantifier_prefixes_checked": 20,
+      "agents": 13,
+      "maximum_added_nodes_bound": 1210
+    },
+    {
+      "variables": 12,
+      "quantifier_prefixes_checked": 20,
+      "agents": 14,
+      "maximum_added_nodes_bound": 1440
+    }
+  ],
+  "qbf_truth_tables_and_prefixes": 2122,
+  "graph_count_bound_n_range": [
+    1,
+    20
+  ],
+  "audit": "PASS: all executed assertions passed; computations do not replace the proofs"
+}

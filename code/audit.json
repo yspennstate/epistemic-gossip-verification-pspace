@@ -1,0 +1,130 @@
+{
+  "independent_secret_state_counts": [
+    1,
+    2,
+    11,
+    189
+  ],
+  "execution_graph_comparisons": [
+    {
+      "case": "empty_false",
+      "normalization_graph": {
+        "normal_vertices": 1,
+        "terminal_vertices": 1,
+        "bad_vertices": 1,
+        "correct": false
+      },
+      "regular_product_graph": {
+        "product_states": 1,
+        "terminal_product_states": 1,
+        "bad_terminal_product_states": 1,
+        "correct": false
+      }
+    },
+    {
+      "case": "infinite_no_terminals",
+      "normalization_graph": {
+        "normal_vertices": 3,
+        "terminal_vertices": 0,
+        "bad_vertices": 0,
+        "correct": true
+      },
+      "regular_product_graph": {
+        "product_states": 1,
+        "terminal_product_states": 0,
+        "bad_terminal_product_states": 0,
+        "correct": true
+      }
+    },
+    {
+      "case": "one_hidden_call",
+      "normalization_graph": {
+        "normal_vertices": 2,
+        "terminal_vertices": 1,
+        "bad_vertices": 1,
+        "correct": false
+      },
+      "regular_product_graph": {
+        "product_states": 2,
+        "terminal_product_states": 1,
+        "bad_terminal_product_states": 1,
+        "correct": false
+      }
+    },
+    {
+      "case": "unreachable_bad_deadlock",
+      "normalization_graph": {
+        "normal_vertices": 2,
+        "terminal_vertices": 1,
+        "bad_vertices": 0,
+        "correct": true
+      },
+      "regular_product_graph": {
+        "product_states": 2,
+        "terminal_product_states": 1,
+        "bad_terminal_product_states": 0,
+        "correct": true
+      }
+    },
+    {
+      "case": "independent_choices",
+      "normalization_graph": {
+        "normal_vertices": 3,
+        "terminal_vertices": 2,
+        "bad_vertices": 0,
+        "correct": true
+      },
+      "regular_product_graph": {
+        "product_states": 3,
+        "terminal_product_states": 2,
+        "bad_terminal_product_states": 0,
+        "correct": true
+      }
+    },
+    {
+      "case": "epistemic_guards",
+      "normalization_graph": {
+        "normal_vertices": 15,
+        "terminal_vertices": 6,
+        "bad_vertices": 0,
+        "correct": true
+      },
+      "regular_product_graph": {
+        "product_states": 5,
+        "terminal_product_states": 1,
+        "bad_terminal_product_states": 0,
+        "correct": true
+      }
+    },
+    {
+      "case": "nested_guards",
+      "normalization_graph": {
+        "normal_vertices": 19,
+        "terminal_vertices": 2,
+        "bad_vertices": 0,
+        "correct": true
+      },
+      "regular_product_graph": {
+        "product_states": 7,
+        "terminal_product_states": 1,
+        "bad_terminal_product_states": 0,
+        "correct": true
+      }
+    }
+  ],
+  "unreachable_deadlock_witness": {
+    "word": [
+      [
+        1,
+        2
+      ]
+    ],
+    "guard": false,
+    "goal": false,
+    "only_protocol_call": [
+      0,
+      1
+    ]
+  },
+  "audit": "PASS: separate set-state enumeration and all seven graph comparisons"
+}

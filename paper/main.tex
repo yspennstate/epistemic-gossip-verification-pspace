@@ -1,0 +1,803 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\raggedbottom
+\hypersetup{pdftitle={Polynomial-space verification of epistemic gossip protocols with arbitrary goals},pdfauthor={Yitzchak Shmalo}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Lang}{\mathcal L}
+\newcommand{\calls}{\Sigma}
+\newcommand{\PSPACE}{\ensuremath{\mathsf{PSPACE}}}
+\newcommand{\NPSPACE}{\ensuremath{\mathsf{NPSPACE}}}
+\newcommand{\coNP}{\ensuremath{\mathsf{coNP}}}
+\newcommand{\nf}{\operatorname{nf}}
+\newcommand{\view}{\operatorname{view}}
+\newcommand{\dep}{\operatorname{md}}
+\newcommand{\poss}[1]{\langle #1\rangle}
+
+\title[Verification of epistemic gossip protocols]{Polynomial-space verification of epistemic gossip protocols
+with arbitrary goals}
+\author{Yitzchak Shmalo}
+\date{1 December 2026}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{Primary 03B42; Secondary 68Q15, 68Q60}
+\keywords{gossip protocols, epistemic logic, knowledge, model checking, PSPACE-completeness, quantified Boolean
+formulas}
+
+\begin{document}
+\begin{abstract}
+In an epistemic gossip protocol, agents who each start with one secret make private calls in which the two callers
+exchange everything they know, and each agent decides whether to call by consulting its own knowledge. Apt and
+Wojtczak asked for the complexity of deciding whether every terminal run of a given protocol satisfies a given
+epistemic formula. We prove that in the private call model, with knowledge evaluated over all call histories, this
+problem is \PSPACE-complete when the agents, the protocol and the formula are part of the input. Hardness holds already
+for the protocol with no rules and for formulas that use the knowledge of two agents. The upper bound uses a form of the
+three-call contraction of van Ditmarsch, van der Hoek and Kuijer that never deletes a call of the agent whose
+knowledge is evaluated. The lower bound encodes quantified Boolean formulas, with two observers choosing the values of
+the variables in turn.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+This introduction recalls the gossip problem and its epistemic version, states the question we answer and what was
+known before, and then explains the two ideas of the proof in words.
+
+\subsection*{The gossip problem}
+The classical gossip problem, sometimes called the telephone problem, has $n$ people, each of whom knows one piece of
+information, its \emph{secret}. When two people telephone each other they tell each other every secret they know. How
+many calls are needed before everyone knows every secret? The answer is $2n-4$ for $n\geq4$, found independently by
+Baker and Shostak~\cite{BS72} and by Hajnal, Milner and Szemer\'edi~\cite{HMS72}. In that problem the sequence of calls is
+planned centrally in advance.
+
+\subsection*{Epistemic gossip protocols}
+In a \emph{distributed} or \emph{epistemic} version, no central planner exists. Each agent decides on its own whether
+to call another agent, and it may base that decision only on what it knows, for instance ``call $b$ if I do not know
+that $b$ knows my secret''. Such conditions are formulas of epistemic logic, the logic with an operator $K_a$ read
+``agent $a$ knows that''. Protocols of this kind were introduced by Attamah, van Ditmarsch, Grossi and van der
+Hoek~\cite{ADGH14} and studied as programs by Apt, Kopczy\'nski and Wojtczak~\cite{AKW17}. The natural question about
+such a protocol is whether it achieves its purpose: when it stops, is the goal satisfied, for instance ``everyone knows
+every secret'', or a more elaborate statement about who knows what about whom?
+
+Apt and Wojtczak collected open problems about this logic in~\cite{AW19}. Their Problem~9 asks for the complexity of
+\emph{$\varphi$-partial correctness}: given a protocol and an epistemic formula $\varphi$, decide whether every
+terminal execution of the protocol, that is, every finite sequence of calls the protocol can make after which no
+further call is allowed, satisfies $\varphi$. This paper answers this question for the private call model of
+\cite{AW19}, in which a call is seen only by its two participants and each participant learns which call it took part
+in and which secrets it holds afterwards.
+
+\subsection*{The result}
+The formal statement is Theorem~\ref{thm:main} in Section~\ref{sec:model}. In words: deciding $\varphi$-partial
+correctness is \PSPACE-complete, where the input consists of the list of agents, the protocol as a list of guarded
+calls, and the goal $\varphi$ as a formula. The upper bound allows the guards themselves to be arbitrary epistemic
+formulas, and the lower bound needs only the empty protocol and the knowledge operators of two agents. As a corollary,
+deciding whether a single call history satisfies an epistemic formula is already \PSPACE-complete.
+
+\subsection*{Earlier bounds}
+Apt, Kopczy\'nski and Wojtczak proved that evaluating formulas of epistemic depth one (no knowledge operator inside
+another) is complete for $\mathsf P^{\mathsf{NP}}_{\parallel}$ \cite[Theorem~2]{AKW17}, and that partial correctness
+and termination with such formulas lie in $\Pi_2^{\mathsf P}$ \cite[Theorems~3 and~4]{AKW17}. For formulas of arbitrary
+depth, van Ditmarsch, van der Hoek and Kuijer proved a contraction property of call histories, showed that every history
+has an equivalent representative of length at most $2n^3$, and deduced exponential upper bounds for model checking and
+for validity \cite[Proposition~5.5, Corollary~5.6 and Section~7]{DHK20}. Decidability of the full language is therefore
+known; what is new here is the exact complexity. When guards and goal contain no knowledge operator at all, Livesey
+showed that partial correctness for the goal ``everyone knows every secret'' is \coNP-complete \cite[Theorem~5.2.8]{L23};
+Section~\ref{sec:boundary} recovers this \coNP{} boundary for arbitrary propositional goals. In epistemic planning,
+Cooper, Herzig, Maffre, Maris, Perrotin and R\'egnier proved \PSPACE-completeness of plan existence for a lightweight
+epistemic logic with add and delete actions~\cite{CHMMPR21}; gossip is one of their examples, but their problem and
+their representation of knowledge differ from the verification problem studied here.
+
+\subsection*{The idea of the proof}
+Knowledge in this model is defined by quantifying over \emph{all} finite call histories that look the same to an agent,
+and there are infinitely many of them. The upper bound therefore needs a way to restrict attention to short histories.
+Van Ditmarsch, van der Hoek and Kuijer observed that if the same call $xy$ occurs three times and the two callers hold
+the same set of secrets after the first and after the third occurrence, then the middle occurrence changes nothing and
+can be deleted without changing the truth of any formula. Repeating this, every history becomes short. The difficulty is
+that deleting a call of agent $a$ changes what $a$ observes, so a short representative of an alternative history for
+$a$ need not be an alternative for $a$ any more. We therefore delete only calls that do not involve $a$
+(Lemma~\ref{lem:protected}). The calls of $a$ are kept, and the other calls number at most a constant $C_n$ that depends
+only on the number of agents. A recursive search over alternatives then needs only polynomial space
+(Proposition~\ref{prop:eval}). For protocols we normalize the history after every call, which keeps the state of a
+nondeterministic search polynomial (Proposition~\ref{prop:upper}).
+
+For the lower bound we translate a quantified Boolean formula $Q_0x_0\cdots Q_{m-1}x_{m-1}\,C$. There is one agent $z_j$
+for each variable $x_j$, and the value of $x_j$ is recorded by whether an observer holds the secret of $z_j$. Two
+observers $a$ and $b$ take turns: for the variable $x_i$, the observer whose turn it is uses its knowledge operator
+(for $\forall$) or its possibility operator (for $\exists$) to range over the histories in which the other observer has
+copied the values chosen so far and has or has not obtained the secret of $z_i$. The main point is that
+\emph{every} history the observer cannot rule out must be handled, including histories in which the other observer has
+secretly collected secrets of variables not yet chosen. A pruning lemma (Lemma~\ref{lem:prune}) removes such
+contamination without changing anything the current observer sees.
+
+\subsection*{Organization}
+Section~\ref{sec:model} defines the model and states the main theorem. Section~\ref{sec:contraction} proves the
+contraction lemmas and the polynomial-space evaluation of formulas, and Section~\ref{sec:protocols} extends this to
+protocols. Sections~\ref{sec:pruning} and~\ref{sec:hardness} give the lower bound. Section~\ref{sec:boundary} treats
+protocols without knowledge operators and two examples showing which simplifications are not allowed.
+Section~\ref{sec:checks} describes computer checks, which are not used in any proof, and Section~\ref{sec:scope} lists
+what the theorem does not cover. A table of notation is at the end.
+
+\section{The model and the main theorem}\label{sec:model}
+
+\subsection*{Agents, secrets and calls}
+Let $A$ be a finite set of $n\geq1$ agents. Agent $a$ starts out holding a single secret $S_a$, and different agents
+have different secrets. The cases $n=1$ and $n=2$ are allowed only so that the bounds below can be stated for every
+$n$.
+
+\begin{definition}[Situations and calls]\label{def:calls}
+A \emph{situation} is a tuple $s=(Q_a)_{a\in A}$ of sets of secrets with $S_a\in Q_a\subseteq\{S_b:b\in A\}$ for every
+$a$; the set $Q_a$ is the set of secrets that agent $a$ \emph{holds}. The initial situation has $Q_a=\{S_a\}$ for all
+$a$. For distinct agents $a,b$, the \emph{call} $ab$ replaces both $Q_a$ and $Q_b$ by $Q_a\cup Q_b$ and leaves all other
+components unchanged. We write $\calls=\{ab:a,b\in A,\ a\ne b\}$ for the set of calls; it has $r=n(n-1)$ elements. A
+\emph{history} is a finite word $w\in\calls^*$, the empty history is $\eps$, and $s(w)$ is the situation reached from the
+initial situation by performing the calls of $w$ from left to right. We write $s(w)_a$ for the component of agent $a$.
+\end{definition}
+
+The call $ab$ and the call $ba$ have the same effect on secrets; we keep them apart because in~\cite{AW19} the caller
+and the callee are distinguished, and both participants observe who called whom.
+
+Two simple facts are used throughout. Secrets are never lost, so $s(w)_a\subseteq s(wv)_a$ for all histories $w,v$
+(\emph{monotonicity}). And immediately after a call $xy$, both $x$ and $y$ hold the same set, namely the union of what
+they held before; we call it the \emph{post-call union} of that call.
+
+\subsection*{What an agent observes}
+\begin{definition}[Observation word]\label{def:view}
+For an agent $a$ and a history $w$, the \emph{observation word} $\view_a(w)$ is obtained by scanning $w$ from left to
+right. A call not involving $a$ contributes nothing. A call $c$ involving $a$ contributes the pair $(c,Q_a')$, where
+$Q_a'$ is the set held by $a$ immediately after that call. Two histories $w,v$ are \emph{indistinguishable for $a$},
+written $w\sim_a v$, if $\view_a(w)=\view_a(v)$. We write $k_a(w)$ for the number of calls in $w$ that involve $a$, which
+is the length of $\view_a(w)$.
+\end{definition}
+
+So an agent sees each of its own calls, knows whom it talked to and in which direction, and knows what it holds
+afterwards. It sees nothing of calls between other agents. In particular it does not know how many such calls have
+happened.
+
+\begin{example}\label{ex:view}
+Take three agents $a,b,c$ and the history $w=ab\,bc$. Then $\view_a(w)=\bigl((ab,\{S_a,S_b\})\bigr)$, because $a$ took
+part only in the first call;
+\[
+ \view_b(w)=\bigl((ab,\{S_a,S_b\}),(bc,\{S_a,S_b,S_c\})\bigr);
+\]
+and $\view_c(w)=\bigl((bc,\{S_a,S_b,S_c\})\bigr)$. The histories $ab$ and $ab\,bc$ are indistinguishable for $a$, but not
+for $b$ or $c$.
+\end{example}
+
+\begin{lemma}\label{lem:view}
+Equality of observation words is exactly the indistinguishability relation generated by the rules for private calls in
+\cite[Definition~1]{AW19}.
+\end{lemma}
+\begin{proof}
+The rules of \cite[Definition~1]{AW19} say, in our notation, that $\eps$ is indistinguishable from itself for $a$; that
+if $w$ and $v$ are indistinguishable for $a$, then so are $wc$ and $v$ for every call $c$ not involving $a$ (and
+symmetrically); and that they remain indistinguishable after appending to both the same call $c$ involving $a$,
+provided $a$ holds the same set after it in both. Equality of observation words is an equivalence relation that
+satisfies all of these rules: an unseen call adds nothing to the word, and the same observed call with the same
+post-call set adds the same letter.
+
+Conversely, suppose $\view_a(w)=\view_a(v)$. Remove the trailing calls not involving $a$ from both histories, using the
+rule for unseen calls. If the common word is empty, both histories reduce to histories with no call of $a$, and these
+reduce to $\eps$. Otherwise the last calls of the shortened histories are the same call involving $a$, with the same
+post-call set for $a$, and the parts before them again have equal observation words. Induction on the number of calls
+of $a$, followed by the rule for observed calls, relates the two histories. Reattaching the trailing unseen calls
+finishes the proof.
+\end{proof}
+
+\subsection*{The epistemic language}
+\begin{definition}[Formulas and their truth]\label{def:formulas}
+The formulas of the language $\Lang$ are built by the grammar
+\[
+ \theta ::= F_aS\mid\neg\theta\mid(\theta\wedge\theta)\mid K_a\theta,
+\]
+where $a\in A$ and $S$ is a secret. Truth at a history $w$ is defined by
+\[
+ w\models F_aS \iff S\in s(w)_a,\qquad
+ w\models K_a\theta \iff v\models\theta\ \text{for every }v\in\calls^*\text{ with }v\sim_a w,
+\]
+with the usual clauses for $\neg$ and $\wedge$. So $F_aS$ says that agent $a$ holds the secret $S$, and $K_a\theta$
+says that $\theta$ holds at every history that $a$ cannot distinguish from the actual one. We use the dual
+$\poss a\theta=\neg K_a\neg\theta$ (``$a$ considers $\theta$ possible''), the other Boolean connectives as
+abbreviations, and write $\dep(\theta)$ for the \emph{modal depth}, the largest number of nested knowledge operators in
+$\theta$. The size of a formula is its number of symbols.
+\end{definition}
+
+Two features of this definition matter. First, the alternatives $v$ range over all histories, not only over those a
+particular protocol could produce; this is the protocol-independent semantics of~\cite{AW19}. Second, there is no
+common-knowledge operator.
+
+\subsection*{Protocols}
+\begin{definition}[Protocols and partial correctness]\label{def:protocol}
+A \emph{protocol} $P$ is a finite list of \emph{rules} $g\longrightarrow c$, where the \emph{guard} $g$ is a formula of
+$\Lang$ and $c\in\calls$ is a call. The rule is \emph{enabled} after a history $h$ if $h\models g$. A history
+$c_1c_2\cdots c_k$ is an \emph{execution} of $P$ if for every $i$ some rule with call $c_i$ is enabled after
+$c_1\cdots c_{i-1}$. An execution is \emph{terminal} if no rule is enabled after it. Given $P$ and a formula $\varphi$
+(the \emph{goal}), $P$ is \emph{$\varphi$-partially correct} if every terminal execution of $P$ satisfies $\varphi$.
+\end{definition}
+
+The protocol with no rules has exactly one execution, $\eps$, and it is terminal. A protocol may also have infinite
+runs; they are not executions in this sense and impose no condition. If a protocol has no terminal execution at all,
+it is $\varphi$-partially correct for every $\varphi$. In~\cite{AW19} the guard of a rule for the call $ab$ is a
+formula about the knowledge of the caller $a$, of modal depth one; the upper bound below does not need these
+restrictions, and the lower bound uses no rules at all, so the theorem holds for both versions.
+
+\begin{theorem}[Main result]\label{thm:main}
+The following problem is \PSPACE-complete under polynomial-time many-one reductions: given a finite set of agents, a
+protocol $P$ and a formula $\varphi$, decide whether $P$ is $\varphi$-partially correct. The upper bound holds when the
+guards are arbitrary formulas of $\Lang$. The problem is \PSPACE-hard already when $P$ has no rules and $\varphi$
+contains only the knowledge operators $K_a$ and $K_b$ of two agents $a,b$.
+\end{theorem}
+
+The number of agents is part of the input. For a fixed number of agents the bounds of Section~\ref{sec:contraction}
+are constants, and the lower bound below, which uses $m+2$ agents for $m$ variables, does not apply; Section~\ref{sec:scope} lists this and other cases the theorem
+does not settle.
+
+\section{Contraction with a protected observer}\label{sec:contraction}
+
+This section shows that formulas can be evaluated in polynomial space. The tool is the following deletion rule, a
+special case of the contraction of van Ditmarsch, van der Hoek and Kuijer \cite[Proposition~5.5]{DHK20}. We prove it in
+full, because the later arguments use two specific properties of the proof: that the deleted call changes no secret
+set, and that the conclusion survives appending any further calls.
+
+\begin{lemma}[Three-call contraction]\label{lem:three}
+Let $c=xy$ be a call, let $p,q,t,u$ be histories, and put
+\[
+ h=p\,c\,q\,c\,t\,c\,u,\qquad h'=p\,c\,q\,t\,c\,u.
+\]
+Suppose that the post-call union of the first displayed occurrence of $c$ equals the post-call union of the third.
+Then the deleted middle call changes no secret set, and $hz$ and $h'z$ satisfy the same formulas of $\Lang$ for every
+history $z$.
+\end{lemma}
+\begin{proof}
+Let $U$ be the common post-call union. After the first displayed call, both $x$ and $y$ hold $U$; after the third, both
+hold $U$ again. Since secrets are never lost, both hold exactly $U$ at every moment in between. In particular the middle
+call merges $U$ with $U$ and changes nothing, so deleting it leaves the situation after every later call unchanged. The
+same holds with a suffix $z$ appended, and $hz,h'z$ again have the displayed form (with $u$ replaced by $uz$). It
+therefore suffices to prove that $h$ and $h'$ satisfy the same formulas, for all histories of the displayed form
+simultaneously.
+
+We use induction on the modal depth of the formula. Atomic formulas $F_aS$ have the same truth at $h$ and $h'$ because
+their final situations coincide, and Boolean combinations follow. Let the formula be $K_d\psi$, with $\psi$ of smaller
+depth, so that the induction hypothesis applies to $\psi$ at every pair of histories of the displayed form. We show that
+the alternatives to $h$ and to $h'$ for $d$ correspond in both directions, with matching truth values of $\psi$.
+
+If $d$ is neither $x$ nor $y$, the deleted call contributes nothing to $d$'s observations, and the later observations of
+$d$ are unchanged because the later situations are. Hence $\view_d(h)=\view_d(h')$, the two histories have the same
+alternatives, and $K_d\psi$ has the same truth value at both.
+
+Now let $d$ be one of $x,y$, and let $v\sim_d h$. The observation word of $v$ is that of $h$, so $v$ contains three calls
+corresponding to the three displayed occurrences of $c$, and after the first and the third of them $d$ observes the set
+$U$. As in the first paragraph, both endpoints hold $U$ throughout the stretch between them, so the middle
+corresponding call changes nothing. Deleting it from $v$ gives a history $v'$ of the displayed form with
+$\view_d(v')=\view_d(h')$; by the induction hypothesis $\psi$ has the same truth value at $v$ and $v'$.
+
+Conversely, let $v'\sim_d h'$. Its observation word is that of $h'$, so $v'$ contains two calls corresponding to the two
+displayed occurrences of $c$ in $h'$, after each of which $d$ observes $U$; again both endpoints hold $U$ in between. In
+$h$, the middle occurrence of $c$ comes after the calls of $d$ that lie in $q$. Insert the call $c$ into $v'$
+immediately after the corresponding calls of $d$ (any calls not involving $d$ at that point may be placed on either
+side). The inserted call changes nothing, $d$ observes $(c,U)$ for it exactly as in $h$, and the result is a history $v$
+of the displayed form with $v\sim_d h$. The induction hypothesis again matches the truth values of $\psi$.
+
+These two correspondences show that $\psi$ fails at some alternative to $h$ if and only if it fails at some alternative
+to $h'$, which proves the claim for $K_d\psi$.
+\end{proof}
+
+A history is \emph{irreducible} if Lemma~\ref{lem:three} cannot be applied to it, that is, if no call label occurs three
+times with equal post-call unions at the first and the last of the three occurrences. (Since the post-call unions of a
+fixed label can only grow, the union at the middle one of the three then equals the other two as well.) Define
+\[
+ B_n=2n(n-1)^2,\qquad C_n=2(n-1)^2(n-2).
+\]
+
+\begin{lemma}[Protected compression]\label{lem:protected}
+Let $w$ be a history.
+\begin{enumerate}
+\item Repeated deletions as in Lemma~\ref{lem:three} turn $w$ into an irreducible history of length at most $B_n$.
+\item Fix an agent $a$. If the deletions are applied only to calls not involving $a$, they turn $w$ into a history $v$
+with
+\[
+ \view_a(v)=\view_a(w)\qquad\text{and}\qquad |v|\leq k_a(w)+C_n.
+\]
+\end{enumerate}
+In both cases $wz$ and $vz$ satisfy the same formulas for every history $z$, and $v$ can be computed in time polynomial
+in $n+|w|$.
+\end{lemma}
+\begin{proof}
+Each deletion shortens the history, so the process stops. By Lemma~\ref{lem:three}, applied once per deletion, the
+result satisfies the same formulas as $w$ after every common suffix.
+
+Fix a call label $xy$. Its post-call unions, read from left to right, form an increasing chain of sets, each containing
+$S_x$ and $S_y$; so the chain takes at most $n-1$ distinct values (sets of size $2,3,\ldots,n$). When no further
+deletion is possible, each value occurs at most twice for this label, so the label occurs at most $2(n-1)$ times. There
+are $n(n-1)$ labels, which gives part~(1).
+
+In part~(2), only the $(n-1)(n-2)$ labels not involving $a$ are shortened, so they contribute at most
+$2(n-1)\cdot(n-1)(n-2)=C_n$ calls, and the $k_a(w)$ calls involving $a$ are all kept. Every deleted call is invisible to
+$a$ and changes no secret set, so $a$'s observation word, including the sets $a$ observes, is unchanged.
+
+For the running time: one scan computes all post-call unions and finds an applicable triple if there is one, and at most
+$|w|$ deletions are made. The counts also cover $n\leq2$: for $n=1$ there are no calls, so every history is empty and
+$B_1=0$; for $n=2$ every call involves $a$, so no call is deleted in part~(2) and $C_2=0$ is the right bound.
+\end{proof}
+
+Only the polynomial growth of $B_n$ and $C_n$ is used below; their optimal values are not needed. We fix once and for all a
+deterministic order in which to make deletions (for instance, always the leftmost applicable triple) and write
+$\nf(w)$ for the irreducible history it produces from $w$, the \emph{normal form} of $w$. Different orders may give
+different results; this does not matter, since we only use that $\nf(w)$ is irreducible and equivalent to $w$.
+
+\begin{proposition}[Evaluation in polynomial space]\label{prop:eval}
+Given a history $w$ and a formula $\theta$, one can decide whether $w\models\theta$ in space polynomial in $n$, $|w|$ and
+the size of $\theta$.
+\end{proposition}
+\begin{proof}
+The only difficult case is $\theta=K_a\psi$, whose definition quantifies over infinitely many alternatives. We claim
+that it suffices to check the alternatives $v$ with
+\[
+ \view_a(v)=\view_a(w)\qquad\text{and}\qquad |v|\leq k_a(w)+C_n.
+\]
+Indeed, if $\psi$ fails at some alternative $v$, apply part~(2) of Lemma~\ref{lem:protected} to $v$, protecting $a$.
+The result $v'$ has the same observation word for $a$ as $v$, hence as $w$; it has length at most
+$k_a(v)+C_n=k_a(w)+C_n$; and $\psi$ fails at $v'$ as well. Conversely, every history in the restricted set is a genuine
+alternative.
+
+The algorithm enumerates the words of length at most $k_a(w)+C_n$ one at a time, keeps those with the right observation
+word, and evaluates $\psi$ at each recursively; negations and conjunctions are handled directly. Since $k_a(w)\leq|w|$,
+every step down through a knowledge operator increases the length of the current history by at most $C_n$. A recursion
+started at $w$ therefore only stores histories of length at most $|w|+\dep(\theta)\,C_n$, one per level of nesting,
+together with a loop counter and a few situations per level. All of this is polynomial in the input, and the space for
+one branch of the recursion is reused for the next.
+\end{proof}
+
+\section{Protocols}\label{sec:protocols}
+
+Write $h\equiv_R v$ if $hz$ and $vz$ satisfy the same formulas for every history $z$. By Lemma~\ref{lem:protected},
+$h\equiv_R\nf(h)$ for every $h$. Directly from the definition, $h\equiv_R v$ implies $hc\equiv_R vc$ for every call $c$.
+
+To search for a bad execution we use a finite graph. Its vertices are the irreducible histories, all of length at most
+$B_n$. From a vertex $v$ and a rule $g\longrightarrow c$ with $v\models g$ there is an edge to $\nf(vc)$. A vertex is
+\emph{terminal} if no rule is enabled at it, and \emph{bad} if it is terminal and does not satisfy the goal $\varphi$.
+
+\begin{lemma}\label{lem:graph}
+The protocol $P$ has a terminal execution that does not satisfy $\varphi$ if and only if a bad vertex can be reached
+from $\eps$ in this graph.
+\end{lemma}
+\begin{proof}
+Follow an execution $c_1c_2\cdots c_k$ one call at a time, together with a vertex: start at $\eps$, and after the call
+$c_i$ move from the current vertex $v$ to $\nf(vc_i)$. Suppose that before the call $c_i$ the actual history $h$ and the
+vertex $v$ satisfy $h\equiv_R v$. Then every guard has the same truth value at $h$ and at $v$, so the rule used for
+$c_i$ is enabled at $v$ and the edge exists; and afterwards $hc_i\equiv_R vc_i\equiv_R\nf(vc_i)$. By induction we reach
+a vertex equivalent to the whole execution. Since guards and the goal have the same truth values at equivalent histories,
+the execution is terminal and bad exactly when the vertex is. Conversely, a path from $\eps$ in the graph uses a sequence
+of calls, and the same induction shows that these calls form an execution of $P$ that is equivalent to the endpoint of
+the path at every step.
+\end{proof}
+
+Normalizing after every call is essential. A history obtained by deleting calls from a whole execution has the same
+final truth values, but its intermediate prefixes need not enable the same rules, so it need not be an execution.
+
+\begin{proposition}[Verification in polynomial space]\label{prop:upper}
+Deciding $\varphi$-partial correctness is in \PSPACE, even when the guards are arbitrary formulas of $\Lang$.
+\end{proposition}
+\begin{proof}
+For $n\geq2$ the graph has at most $N_n=\sum_{j=0}^{B_n}r^j\leq(r+1)^{B_n+1}$ vertices, each stored in polynomial space.
+By Proposition~\ref{prop:eval}, whether an edge exists, whether a vertex is terminal and whether it is bad can each be
+decided in polynomial space. A nondeterministic algorithm guesses a path from $\eps$ one vertex at a time, keeping only
+the current vertex, a step counter and the reusable workspace of the evaluation procedure, and accepts when it reaches a
+bad vertex. If a bad vertex is reachable, it is reachable by a path with at most $N_n-1$ edges, so a counter of
+$(B_n+1)\lceil\log_2(r+1)\rceil+1$ bits suffices. This puts the complement of the problem in \NPSPACE. By Savitch's
+theorem~\cite{Sav70}, $\NPSPACE=\PSPACE$, and \PSPACE{} is closed under complement; Lemma~\ref{lem:graph} finishes the
+proof. For $n=1$ there are no calls and the graph is the single vertex $\eps$.
+\end{proof}
+
+\section{Pruning a history while preserving one observer}\label{sec:pruning}
+
+The lower bound uses the knowledge of an observer $a$ to range over histories. A formula $K_a\psi$ is true only if
+$\psi$ holds at \emph{every} alternative for $a$, and these include histories in which other agents have made many
+calls that $a$ cannot see. The following lemma says that the calls $a$ cannot see can always be cleaned up: one can
+remove every call that spreads a secret $a$ does not hold, without changing anything $a$ observes.
+
+\begin{lemma}[Pruning]\label{lem:prune}
+Let $h$ be a history, $a$ an agent, and $S=s(h)_a$ the set of secrets $a$ holds at the end of $h$. Remove from $h$
+every call whose post-call union (computed in the original history $h$) is not contained in $S$, and call the resulting
+subsequence $h_S$. Then:
+\begin{enumerate}
+\item $\view_a(h_S)=\view_a(h)$;
+\item every call kept in $h_S$ has the same post-call union in $h_S$ as in $h$;
+\item an agent whose own secret is not in $S$ takes part in no call of $h_S$, and holds only its own secret at the end
+of $h_S$;
+\item an agent whose own secret is in $S$ holds a subset of $S$ at every point of $h_S$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+After a removed call, both participants hold a secret outside $S$, and by monotonicity they keep it. So neither can take
+part in a later kept call, whose post-call union lies inside $S$. Hence the participants of a kept call never took part
+in a removed call before it. By induction along the kept calls, each participant of a kept call holds the same set before
+that call in $h_S$ as in $h$, which proves~(2). Every call of $a$ is kept, because the post-call union of such a call is
+held by $a$ and so is contained in $S$; together with~(2) this proves~(1). An agent whose own secret is outside $S$
+carries that secret into every call it makes, so all its calls are removed, which proves~(3). Finally, an agent whose own
+secret is in $S$ starts with a subset of $S$, and every kept call it makes gives it a post-call union contained in $S$,
+which proves~(4).
+\end{proof}
+
+\section{The lower bound: quantified Boolean formulas}\label{sec:hardness}
+
+We reduce from the truth problem for fully quantified Boolean formulas, which is \PSPACE-complete by Stockmeyer and
+Meyer~\cite{SM73}. Let
+\[
+ \mathcal Q=Q_0x_0\,Q_1x_1\cdots Q_{m-1}x_{m-1}\;C(x_0,\ldots,x_{m-1}),\qquad Q_i\in\{\forall,\exists\},
+\]
+where $C$ is a propositional formula and $m\geq1$.
+
+\subsection*{The construction}
+We use $m+2$ agents: two \emph{observers} $a$ and $b$, and one \emph{variable agent} $z_j$ for each variable $x_j$. The
+secret $S_{z_j}$ of $z_j$ is called a \emph{variable secret}. The observers alternate: put $\alpha_i=a$ for even $i$ and
+$\alpha_i=b$ for odd $i$, so that $\alpha_i$ is the observer in charge of the variable $x_i$. For an agent $c$ write
+\[
+ p_j^c=F_cS_{z_j}\qquad(\text{``$c$ holds the secret of $z_j$''}),\qquad
+ I_i(c)=\bigwedge_{j=i}^{m-1}\neg p_j^c .
+\]
+A history $h$ with $h\models I_i(\alpha_i)$ represents the partial assignment of $x_0,\ldots,x_{i-1}$ in which
+$x_j=1$ exactly when $\alpha_i$ holds $S_{z_j}$; we call this assignment the \emph{prefix} of $h$. The condition
+$I_i(\alpha_i)$ says that $\alpha_i$ holds no secret of a variable not yet assigned. For $i=m$ the conjunction is
+empty, so $I_m(c)$ is true at every history. Let $\top=F_aS_a$, which is true at
+every history, and define the \emph{domain formula}
+\[
+ D_i=\top\ \wedge\ \bigwedge_{j<i}\bigl(p_j^{\alpha_i}\leftrightarrow p_j^{\alpha_{i+1}}\bigr)\ \wedge\
+ \bigwedge_{j>i}\neg p_j^{\alpha_{i+1}},
+\]
+written as a left-associated conjunction. It says that the next observer $\alpha_{i+1}$ has copied the prefix of
+$\alpha_i$ and holds no variable secret beyond the new one, $S_{z_i}$. Whether $\alpha_{i+1}$ holds $S_{z_i}$ is left
+open; that is the value of $x_i$. The translation is defined from the inside out:
+\[
+ T_m=C\bigl(p_0^{\alpha_m},\ldots,p_{m-1}^{\alpha_m}\bigr),\qquad
+ T_i=\begin{cases}
+ \poss{\alpha_i}\,(D_i\wedge T_{i+1}) & \text{if }Q_i=\exists,\\
+ K_{\alpha_i}(D_i\rightarrow T_{i+1}) & \text{if }Q_i=\forall.
+ \end{cases}
+\]
+Each $T_i$ contains one copy of $T_{i+1}$, so $T_0$ is a formula of polynomial size (computed exactly at the end of this
+section).
+
+\begin{example}\label{ex:qbf}
+Take $m=1$ and the formula $\exists x_0\,x_0$. Here $\alpha_0=a$, $\alpha_1=b$, $D_0=\top$ and
+$T_0=\poss a\bigl(\top\wedge F_bS_{z_0}\bigr)$. At the empty history, $a$ has observed nothing, and the history
+$b\,z_0$, a single call between $b$ and $z_0$, is indistinguishable from $\eps$ for $a$. At that history $b$ holds
+$S_{z_0}$, so $\eps\models T_0$, matching the truth of $\exists x_0\,x_0$. For $\forall x_0\,x_0$ the translation is
+$K_a(\top\rightarrow F_bS_{z_0})$, which is false at $\eps$ because $\eps$ is itself an alternative for $a$ and $b$ does
+not hold $S_{z_0}$ there; this matches the falsity of $\forall x_0\,x_0$.
+\end{example}
+
+The next lemma is the heart of the reduction: whatever the current history, the observer in charge cannot rule out
+either value of the next variable.
+
+\begin{lemma}[Both values remain possible]\label{lem:extend}
+Let $i<m$, let $h\models I_i(\alpha_i)$ with prefix $\sigma$, and let $\delta\in\{0,1\}$. There is a history $v\sim_{\alpha_i}h$
+with $v\models D_i\wedge I_{i+1}(\alpha_{i+1})$ whose prefix (read off from $\alpha_{i+1}$) is $\sigma$ followed by
+$\delta$.
+\end{lemma}
+\begin{proof}
+Let $S=s(h)_{\alpha_i}$ and let $h_S$ be the pruned history of Lemma~\ref{lem:prune} for the observer $\alpha_i$. The
+variable secrets in $S$ are exactly the secrets $S_{z_j}$ with $j<i$ and $\sigma_j=1$, by the definition of the prefix and
+by $I_i(\alpha_i)$. The other observer $\alpha_{i+1}$ owns a secret that is not a variable secret; by
+Lemma~\ref{lem:prune}(3) and~(4), at the end of $h_S$ it holds either only its own secret or a subset of $S$. In both
+cases the variable secrets it holds are among those with $j<i$ and $\sigma_j=1$.
+
+Now extend $h_S$. For each $j<i$ with $\sigma_j=1$, append a call between $\alpha_{i+1}$ and $z_j$. The secret of $z_j$
+lies in $S$, so by Lemma~\ref{lem:prune}(4) the agent $z_j$ holds a subset of $S$; these calls therefore give
+$\alpha_{i+1}$ all the secrets $S_{z_j}$ with $\sigma_j=1$, and no other variable secret. If $\delta=1$, append one more
+call between $\alpha_{i+1}$ and $z_i$. Since $S_{z_i}\notin S$, Lemma~\ref{lem:prune}(3) says that $z_i$ holds only its
+own secret, so this call adds exactly $S_{z_i}$. If $\delta=0$, append nothing more. Call the result $v$.
+
+None of the appended calls involves $\alpha_i$, so $\view_{\alpha_i}(v)=\view_{\alpha_i}(h_S)=\view_{\alpha_i}(h)$; in
+particular $\alpha_i$ still holds $S$ at the end of $v$. At the end of $v$, the observer $\alpha_{i+1}$ holds
+$S_{z_j}$ for $j<i$ exactly when $\sigma_j=1$, holds $S_{z_i}$ exactly when $\delta=1$, and holds no $S_{z_j}$ with
+$j>i$. This is the statement of $D_i$, of $I_{i+1}(\alpha_{i+1})$, and of the claim about the prefix.
+\end{proof}
+
+\begin{lemma}[Correctness of the translation]\label{lem:qbf}
+For every $i\leq m$ and every history $h\models I_i(\alpha_i)$ with prefix $\sigma$,
+\[
+ h\models T_i\iff Q_ix_i\cdots Q_{m-1}x_{m-1}\;C(\sigma,x_i,\ldots,x_{m-1})\ \text{is true}.
+\]
+\end{lemma}
+\begin{proof}
+We use backward induction on $i$. For $i=m$ the formula $T_m$ evaluates $C$ at the values read off from $\alpha_m$, which
+is the prefix. Let $i<m$. Every alternative $v\sim_{\alpha_i}h$ ends with $\alpha_i$ holding the same set as in $h$,
+because $\alpha_i$'s last observation records that set, or, if $\alpha_i$ has taken part in no call, because it then
+holds only its own secret in both histories. If such a $v$ satisfies $D_i$, then $\alpha_{i+1}$ has copied
+the prefix $\sigma$, holds $S_{z_i}$ or not (this is a value $\delta$ of $x_i$), and holds no later variable secret; so
+$v\models I_{i+1}(\alpha_{i+1})$ with prefix $\sigma\delta$, and by the induction hypothesis $v\models T_{i+1}$ exactly
+when the formula with $x_i=\delta$ is true. By Lemma~\ref{lem:extend}, both values of $\delta$ occur among these
+alternatives. Hence $\poss{\alpha_i}(D_i\wedge T_{i+1})$ holds at $h$ exactly when some value of $x_i$ makes the rest
+true, and $K_{\alpha_i}(D_i\rightarrow T_{i+1})$ holds exactly when both values do. The argument applies to every history
+satisfying the hypothesis, including histories with arbitrarily many calls hidden from $\alpha_i$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+The empty history satisfies $I_0(a)$, with the empty prefix, so Lemma~\ref{lem:qbf} gives $\eps\models T_0$ if and
+only if $\mathcal Q$ is true. Let $P$ be the protocol with no rules. Its only terminal execution is $\eps$, so $P$ is
+$T_0$-partially correct if and only if $\mathcal Q$ is true. The map $\mathcal Q\mapsto(A,P,T_0)$ is computable in
+polynomial time, and $T_0$ contains only the knowledge operators of $a$ and $b$. Together with
+Proposition~\ref{prop:upper} this proves Theorem~\ref{thm:main}.
+\end{proof}
+
+The same argument, with the history $\eps$ given as part of the input, classifies the evaluation problem itself.
+
+\begin{corollary}\label{cor:eval}
+Deciding $w\models\theta$ for a given history $w$ and formula $\theta$ is \PSPACE-complete, already for $w=\eps$ and
+formulas containing the knowledge operators of only two agents.
+\end{corollary}
+
+\subsection*{The size of the translation}
+To make the polynomial bound explicit, count one node for each atom and each connective, including $K$, and use only
+$\neg$, $\wedge$ and $K$: $f\vee g$ stands for $\neg(\neg f\wedge\neg g)$, $f\rightarrow g$ for $\neg f\vee g$, and
+$f\leftrightarrow g$ for $(f\rightarrow g)\wedge(g\rightarrow f)$. Then an implication between two atoms has $7$ nodes and
+an equivalence between two atoms has $15$. The formula $D_i$ is a conjunction of $\top$, $i$ equivalences and $m-i-1$
+negated atoms, joined by $m-1$ conjunctions, so
+\[
+ |D_i|=1+15i+2(m-i-1)+(m-1)=13i+3m-2.
+\]
+Passing from $T_{i+1}$ to $T_i$ adds $|D_i|+4$ nodes for $\exists$ (the symbols $\neg K\neg\wedge$) and $|D_i|+6$
+nodes for $\forall$. If $C$ has $s$ nodes and $e$ of the quantifiers are existential, summing over $i$ gives
+\[
+ |T_0|=s+\sum_{i=0}^{m-1}(13i+3m-2)+6m-2e=s+\frac{19m^2-5m}{2}-2e\ \leq\ s+10m^2 .
+\]
+The formula has modal depth $m$ and mentions $m+2$ agents, whose names take $O(\log m)$ bits each.
+
+\section{Protocols without knowledge, and two simplifications that fail}\label{sec:boundary}
+
+Knowledge operators are what make the problem hard. Without them the problem drops to \coNP, and the two examples at
+the end of this section show why one cannot reduce knowledge to the final situation or to the executions of the
+protocol.
+
+\begin{proposition}[Propositional guards and goals]\label{prop:prop}
+If all guards and the goal contain no knowledge operator, $\varphi$-partial correctness is \coNP-complete.
+\end{proposition}
+\begin{proof}
+Call a call \emph{productive} if it changes the situation. Deleting an unproductive call from an execution changes no
+later situation, hence no later truth value of a propositional guard or of the goal; so the result is again an
+execution, terminal if and only if the original was. Each productive call increases the total number of held secrets,
+$\sum_a|Q_a|$, by at least one, and this total runs from $n$ to at most $n^2$. So if a terminal execution violates the
+goal, one with at most $n(n-1)$ calls does, and it is a certificate that can be checked in polynomial time. This puts the
+complement in $\mathsf{NP}$.
+
+For hardness we reduce from propositional tautology. For each variable $x_j$ of a propositional formula use three agents
+$x_j,t_j,f_j$, with the two rules
+\[
+ \bigl(\neg F_{x_j}S_{t_j}\wedge\neg F_{x_j}S_{f_j}\bigr)\longrightarrow x_jt_j,\qquad
+ \bigl(\neg F_{x_j}S_{t_j}\wedge\neg F_{x_j}S_{f_j}\bigr)\longrightarrow x_jf_j,
+\]
+and no other rules. Every terminal execution makes exactly one of the two calls for each $j$, and every combination
+occurs. Reading $x_j$ as the atom $F_{x_j}S_{t_j}$, the protocol is partially correct for the translated formula exactly
+when the formula is a tautology.
+\end{proof}
+
+For the goal ``everyone holds every secret'' this \coNP{} bound is Livesey's theorem~\cite[Theorem~5.2.8]{L23}. The next
+two examples show that knowledge depends on more than the situation, and on more than the protocol's own executions.
+
+\begin{example}[The final situation does not determine knowledge]\label{ex:quotient}
+With three agents $a,b,c$, let $h=ab\,ac\,bc$ and $v=ac\,bc\,ab$. Both histories end with every agent holding every
+secret. Yet $h\not\models K_aF_bS_c$: the history $ab\,ac$ is indistinguishable from $h$ for $a$ (the last call of $h$
+does not involve $a$), and in it $b$ does not hold $S_c$. On the other hand $v\models K_aF_bS_c$: the last observation of
+$a$ in $v$ is the call $ab$ after which $a$ holds all three secrets, and in every history with this observation word $b$
+receives everything $a$ holds in that last call, including $S_c$.
+\end{example}
+
+\begin{example}[Alternatives are not restricted to executions]\label{ex:executions}
+Consider the protocol with the single rule $\neg F_bS_c\longrightarrow bc$. Its only terminal execution is $bc$, where
+$F_bS_c$ holds. Nevertheless $bc\not\models K_aF_bS_c$, since $\eps\sim_a bc$ and $b$ does not hold $S_c$ at $\eps$.
+If knowledge were evaluated only over executions of the protocol, the answer would change. The reduction of
+Section~\ref{sec:hardness} uses exactly this feature: its protocol has no rules, but the observers' knowledge ranges over
+all histories.
+\end{example}
+
+\section{Computer checks}\label{sec:checks}
+
+The proofs above do not depend on any computation. As an independent check of the definitions and of the main lemmas on
+small cases, the repository contains two Python scripts that use only the standard library.
+
+The script \texttt{explore.py} evaluates formulas exactly, without bounding the length of histories. For an agent $a$,
+the map $w\mapsto\view_a(w)$ is computed by a finite-state transducer whose state is the current situation. For a regular
+set of histories $L$, the set $\operatorname{Sat}_a(L)=\view_a^{-1}(\view_a(L))$ of histories indistinguishable for $a$
+from some member of $L$ is again regular, and the set of histories where $K_a\psi$ holds is
+$\calls^*\setminus\operatorname{Sat}_a(\calls^*\setminus L_\psi)$, where $L_\psi$ is the set where $\psi$ holds. The
+script builds these automata with epsilon edges for unseen calls and a subset construction. It does not use the
+contraction or pruning lemmas, so its answers can be compared with them. A second evaluator for formulas of depth one
+searches over pairs (situation, position in a fixed observation word), again without a length bound. The script
+\texttt{audit.py} recomputes the reachable situations with sets and compares the normalized execution graph of
+Section~\ref{sec:protocols} with an execution graph built from the exact automata, on seven protocols, including nested
+guards and a protocol with no terminal execution.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Check & Cases\\\midrule
+Depth-one evaluator against the exact evaluator, $n=3$ & 51,315\\
+Exact comparisons for $n=1,2$ & 2,813\\
+Nested formulas before and after contraction (Lemma~\ref{lem:protected}) & 71,760\\
+Pruning (Lemma~\ref{lem:prune}), four agents, every history and observer & 7,540\\
+Extensions as in Lemma~\ref{lem:extend} from contaminated histories, up to eight variables & 720\\
+Quantified formulas with one variable, exact semantics & 8\\
+Quantified formulas with two variables, exact semantics & 64\\
+Witness checks for the translation, $m\leq3$ & 2,122\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The contraction comparisons start from 9,431 histories of three agents: all 9,331 histories of length at most five
+over the six calls, and 100 pseudorandom histories of length~80. Of these, 1,096 are changed by contraction and 1,296
+by contraction protecting an agent, and each changed history is compared with its contraction on 30 nested formulas,
+which gives $30\cdot(1{,}096+1{,}296)=71{,}760$ comparisons. The 64 two-variable cases are all 16 truth tables
+with all four quantifier prefixes, evaluated by the exact automata on four agents, independently of
+Lemma~\ref{lem:qbf}. The size formula for $T_0$ is checked for $m\leq12$. For $n=1,2,3,4$ the number of reachable
+situations is $1,2,11,189$, while $B_n=0,4,24,72$. These are checks on small cases; the theorem quantifies over all
+numbers of agents and all histories, and only the proofs cover that.
+
+\section{What the theorem does not cover}\label{sec:scope}
+
+Theorem~\ref{thm:main} concerns the private call model of~\cite{AW19}: two-way calls, observed only by the two
+participants, who learn the call and their own set of secrets afterwards; knowledge evaluated over all histories; and
+the agents, the protocol and the goal all given as input. It does not cover common knowledge; semantics in which the
+agents know the protocol and evaluate knowledge only over its executions; other observation models, such as calls
+observed by everyone or one-way calls; or the complexity for a fixed number of agents. It also leaves open Problem~8 of~\cite{AW19}, the complexity of partial correctness for the goal ``everyone
+holds every secret'' with guards of depth one, the classification of formulas of each fixed modal depth, and the
+optimal values of the constants $B_n$ and $C_n$.
+
+\section*{Table of notation}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.24\textwidth}p{.68\textwidth}}
+\toprule
+Symbol & Meaning\\\midrule
+$A$, $n$ & The set of agents and its size\\
+$S_a$ & The secret that agent $a$ starts with\\
+$Q_a$, $s(w)$, $s(w)_a$ & The set of secrets held by $a$; the situation after the history $w$; its component for $a$\\
+$ab$ & The call in which $a$ calls $b$; both end up with the union of what they held\\
+$\calls$, $r$ & The set of calls, and its size $r=n(n-1)$\\
+$\eps$ & The empty history\\
+$\view_a(w)$ & The observation word of $a$: its calls in $w$, each with the set $a$ holds afterwards\\
+$k_a(w)$ & The number of calls in $w$ involving $a$\\
+$w\sim_a v$ & $w$ and $v$ are indistinguishable for $a$, that is, $\view_a(w)=\view_a(v)$\\
+$\Lang$ & The epistemic language of Definition~\ref{def:formulas}\\
+$F_aS$ & The atom ``agent $a$ holds the secret $S$''\\
+$K_a\theta$, $\poss a\theta$ & ``$a$ knows $\theta$'' and ``$a$ considers $\theta$ possible'' ($\poss a\theta=\neg K_a\neg\theta$)\\
+$\dep(\theta)$ & The modal depth of $\theta$\\
+$P$, $g\longrightarrow c$ & A protocol, and one of its rules (guard $g$, call $c$)\\
+$\varphi$ & The goal formula in partial correctness\\
+$B_n=2n(n-1)^2$ & Bound on the length of an irreducible history\\
+$C_n=2(n-1)^2(n-2)$ & Bound on the calls avoiding a protected agent after compression\\
+$\nf(w)$ & The normal form of $w$ (fixed deletion order)\\
+$h\equiv_R v$ & $hz$ and $vz$ satisfy the same formulas for every history $z$\\
+$N_n$ & Bound on the number of vertices of the search graph\\
+$h_S$ & The pruned history of Lemma~\ref{lem:prune}\\
+$\mathcal Q$, $Q_i$, $x_i$, $C$ & A quantified Boolean formula, its quantifiers, variables and matrix\\
+$a,b$; $z_j$ & The two observers and the variable agents of the reduction\\
+$\alpha_i$ & The observer in charge of $x_i$: $a$ for even $i$, $b$ for odd $i$\\
+$p_j^c$ & The atom $F_cS_{z_j}$\\
+$I_i(c)$ & $c$ holds no secret $S_{z_j}$ with $j\geq i$\\
+$D_i$, $T_i$ & The domain formula and the translated formula at step $i$\\
+$\top$ & The formula $F_aS_a$, true at every history\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside
+the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs,
+failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's
+work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+The problem was taken from the list of Apt and Wojtczak~\cite{AW19}. The model, the language and the private call
+semantics are theirs; the three-call contraction is due to van Ditmarsch, van der Hoek and Kuijer~\cite{DHK20}; the
+\coNP{} result for the goal ``everyone holds every secret'' is Livesey's~\cite{L23}; and the proofs use the theorems of
+Savitch~\cite{Sav70} and of Stockmeyer and Meyer~\cite{SM73}. New here are the protected form of the contraction
+(Lemma~\ref{lem:protected}), the polynomial-space algorithms of Sections~\ref{sec:contraction} and~\ref{sec:protocols},
+the pruning lemma and the reduction of Sections~\ref{sec:pruning} and~\ref{sec:hardness}, and
+Proposition~\ref{prop:prop} for arbitrary propositional goals.
+
+Three AI agents took part. One Codex agent (OpenAI) proposed the
+protected contraction and the reduction, wrote the proofs and the scripts \texttt{explore.py} and \texttt{audit.py},
+and checked the cited statements against the sources. A second Codex agent refereed every proof,
+compared the cited theorem numbers with the sources (for \cite{DHK20}, the author manuscript), searched the literature
+on gossip protocols for an earlier answer, and wrote its own implementation of the exact semantics to test the lemmas;
+it found no error in the proofs. Claude Opus~5.5 (Anthropic), in Claude Code, checked each
+argument by hand, checked the bibliographic data of each reference that has a DOI against the DOI record, and rewrote and expanded the exposition. Drafts and
+approaches that did not survive these checks are not in the paper. The checks of Section~\ref{sec:checks} are Python
+computations on small cases and are not part of any proof; no proof assistant was used. The work was done on
+1 December 2026. The author directed the work and is
+responsible for every claim in the paper and for any error.
+
+\section*{Code and data availability}
+The scripts \texttt{explore.py} and \texttt{audit.py}, with their outputs \texttt{checks.json} and \texttt{audit.json},
+are in the folder \texttt{code} of the repository at
+\begin{center}\small\url{https://github.com/yspennstate/epistemic-gossip-verification-pspace/tree/v1.0}\end{center}
+They need Python~3 and nothing else.
+
+\small
+\begin{thebibliography}{99}
+\bibitem{AKW17}
+K.~R. Apt, E. Kopczy\'nski and D. Wojtczak, \emph{On the computational complexity of gossip protocols}, in Proceedings
+of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI 2017), pp.~765--771,
+\href{https://doi.org/10.24963/ijcai.2017/106}{doi:10.24963/ijcai.2017/106}.
+
+\bibitem{AW19}
+K.~R. Apt and D. Wojtczak, \emph{Open problems in a logic of gossips}, in Proceedings of TARK 2019, Electron. Proc.
+Theor. Comput. Sci.\ \textbf{297} (2019), 1--18, \href{https://doi.org/10.4204/EPTCS.297.1}{doi:10.4204/EPTCS.297.1}.
+Problem~9.
+
+\bibitem{ADGH14}
+M. Attamah, H. van Ditmarsch, D. Grossi and W. van der Hoek, \emph{Knowledge and gossip}, in Proceedings of ECAI 2014,
+Frontiers in Artificial Intelligence and Applications, IOS Press, 2014,
+\href{https://doi.org/10.3233/978-1-61499-419-0-21}{doi:10.3233/978-1-61499-419-0-21}.
+
+\bibitem{BS72}
+B. Baker and R. Shostak, \emph{Gossips and telephones}, Discrete Math.\ \textbf{2} (1972), 191--193,
+\href{https://doi.org/10.1016/0012-365X(72)90001-5}{doi:10.1016/0012-365X(72)90001-5}.
+
+\bibitem{CHMMPR21}
+M.~C. Cooper, A. Herzig, F. Maffre, F. Maris, E. Perrotin and P. R\'egnier, \emph{A lightweight epistemic logic and its
+application to planning}, Artificial Intelligence \textbf{298} (2021), 103437,
+\href{https://doi.org/10.1016/j.artint.2020.103437}{doi:10.1016/j.artint.2020.103437}.
+
+\bibitem{DHK20}
+H. van Ditmarsch, W. van der Hoek and L.~B. Kuijer, \emph{The logic of gossiping}, Artificial Intelligence
+\textbf{286} (2020), 103306, \href{https://doi.org/10.1016/j.artint.2020.103306}{doi:10.1016/j.artint.2020.103306}.
+Theorem numbers refer to the author manuscript in the University of Liverpool repository,
+\url{https://livrepository.liverpool.ac.uk/3087878/}.
+
+\bibitem{HMS72}
+A. Hajnal, E.~C. Milner and E. Szemer\'edi, \emph{A cure for the telephone disease}, Canad. Math. Bull.\ \textbf{15}
+(1972), 447--450, \href{https://doi.org/10.4153/CMB-1972-081-0}{doi:10.4153/CMB-1972-081-0}.
+
+\bibitem{L23}
+J. Livesey, \emph{Propositional gossip protocols}, Ph.D. thesis, University of Liverpool, 2023,
+\href{https://doi.org/10.17638/03170190}{doi:10.17638/03170190}.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026,
+\href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+
+\bibitem{BrainFramework}
+Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+
+\bibitem{Sav70}
+W.~J. Savitch, \emph{Relationships between nondeterministic and deterministic tape complexities}, J. Comput. System
+Sci.\ \textbf{4} (1970), 177--192, \href{https://doi.org/10.1016/S0022-0000(70)80006-X}{doi:10.1016/S0022-0000(70)80006-X}.
+
+\bibitem{SM73}
+L.~J. Stockmeyer and A.~R. Meyer, \emph{Word problems requiring exponential time (preliminary report)}, in Proceedings
+of the Fifth Annual ACM Symposium on Theory of Computing (STOC 1973), pp.~1--9,
+\href{https://doi.org/10.1145/800125.804029}{doi:10.1145/800125.804029}.
+\end{thebibliography}
+
+\end{document}
