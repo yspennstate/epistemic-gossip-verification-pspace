@@ -1,5 +1,7 @@
 # Polynomial-space verification of epistemic gossip protocols with arbitrary goals
 
+Zenodo: [doi:10.5281/zenodo.24734867](https://doi.org/10.5281/zenodo.24734867) (all versions).
+
 Yitzchak Shmalo
 
 In an epistemic gossip protocol, agents who each start with one secret make private calls in which the two callers
