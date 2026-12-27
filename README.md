@@ -1,5 +1,7 @@
 # Polynomial-space verification of epistemic gossip protocols with arbitrary goals
 
+[Paper (PDF)](paper/main.pdf)
+
 Zenodo: [doi:10.5281/zenodo.24734867](https://doi.org/10.5281/zenodo.24734867) (all versions).
 
 Yitzchak Shmalo
